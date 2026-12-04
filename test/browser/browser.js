@@ -61,7 +61,7 @@ try {
     "registered helper was not callable",
   );
 
-  // The token entry, against the real built bundle under CSP.
+  // The token entry, served verbatim under CSP.
   const cell = tokenTemplate("{{ product }}")({ product: "Koffie & Thee" });
   assert(
     cell.length === 1 && cell[0].value === "Koffie & Thee",
@@ -69,9 +69,8 @@ try {
   );
   assert(text(cell) === "Koffie & Thee", "text() did not join the stream unescaped");
 
-  // Two entry bundles, one core chunk. If the core were ever inlined per
-  // entry they would hold separate WeakSets, and diagnostics would stop
-  // authenticating across entries.
+  // Two entries over HTTP must share one core module, or each would hold its
+  // own diagnostics store and stop authenticating the other's errors.
   assert(isDiagnostic === htmlIsDiagnostic, "entries do not share one core instance");
 
   await new Promise((resolve) => setTimeout(resolve, 0));

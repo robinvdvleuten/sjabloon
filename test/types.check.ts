@@ -42,7 +42,6 @@ export const wrongRoot: string = template("{{ x }}")({});
 // @ts-expect-error the html entry renders a string, not tokens
 export const wrongHtml: Token[] = htmlTemplate("{{ x }}")({});
 
-// One shared union across every entry, including the new raw-tag code.
 export const codes: SjabloonErrorCode[] = ["SJABLOON_RAW_TAG", "SJABLOON_TOO_DEEP"];
 
 try {

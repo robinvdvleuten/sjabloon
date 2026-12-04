@@ -32,12 +32,12 @@ const OPS = [
   "in",
 ];
 const UNARY = ["!", "-", "not "];
-// Names the generator emits; buildValues seeds each of them, so member chains
-// like foo.bar resolve to real data instead of undefined noise.
+// Names the generator emits; buildValues seeds every free name a template
+// reads, so member chains like foo.bar resolve to real data.
 const KEYS = ["a", "b", "c", "foo", "bar", "val", "items"];
 const BLOCKED = ["__proto__", "constructor", "prototype"];
 // Odd-but-valid loop names alongside blocked ones, to drive the #each binding
-// path (lib/index.js) that sjabloon-lk4 hardened.
+// guard.
 const LOOPNAMES = ["it", "x", "row", "loop", "_", "a", ...BLOCKED];
 // Literal text drawn from a safe alphabet only: no & < > " ', so any of those
 // chars in the output must have come from an interpolation, never the template.
@@ -339,8 +339,8 @@ function rawlessPass(entry, src, values) {
   assert.strictEqual(entry.out(render(values)), out, "non-deterministic render");
 }
 
-// The html edition, unchanged from 0.6: {{ }} escapes, {{{ }}} is raw. Every
-// committed corpus entry drives this path.
+// The html edition: {{ }} escapes, {{{ }}} is raw. Every committed corpus
+// entry drives this path.
 function htmlPass(provider, src, raw) {
   let render;
   try {
