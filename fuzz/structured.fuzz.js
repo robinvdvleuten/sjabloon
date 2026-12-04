@@ -301,46 +301,63 @@ export function fuzz(data) {
   // When raw interpolation is disallowed, the strict escaping scan applies.
   const raw = provider.consumeBoolean();
   const src = buildTemplate(provider, depth, raw);
-  const values = htmlPass(provider, src, raw);
+  const html = htmlPass(provider, src, raw);
   // Read LAST, after every consume the html pass makes: an exhausted provider
   // returns the range minimum, so each committed corpus entry still picks
   // index 0 and replays byte for byte. Only new discovery, which appends
   // bytes, reaches the second edition.
-  rawlessPass(RAWLESS[provider.consumeIntegralInRange(0, RAWLESS.length - 1)], src, values);
+  rawlessPass(RAWLESS[provider.consumeIntegralInRange(0, RAWLESS.length - 1)], src, raw, html);
 }
 
 // The raw-less editions honour the same diagnostic contract as html — same
 // parser, same spans, same provenance — and differ only in escaping and in
 // rejecting {{{ }}} with a located SJABLOON_RAW_TAG.
-function rawlessPass(entry, src, values) {
+function rawlessPass(entry, src, raw, html) {
   let render;
   try {
     render = entry.template(src, FUNCS);
   } catch (e) {
     if (!isCompileErr(e)) throw e;
-    // isDiagnostic comes from the html entry: one shared core means it must
-    // authenticate errors thrown through the others too.
-    if (isDiagnostic(e)) diagnostic(e, src);
-    else if (Object.hasOwn(e, "blocks"))
-      throw new Error("unauthenticated error gained template context");
+    // `diagnostic` authenticates through the html entry: one shared core means
+    // it must recognize errors thrown through the others too.
+    const d = diagnostic(e, src);
+    // The parsers part only at {{{ }}}, which html accepts.
+    if (e.code !== "SJABLOON_RAW_TAG")
+      assert.strictEqual(d, html.diag, entry.name + ": compile diagnostic differs from html");
     return;
   }
-  if (values === undefined) return;
-  let out;
+  if (!html.values) throw new Error(entry.name + ": compiled a template html rejects");
+  let out, failure;
   try {
-    out = entry.out(render(values));
+    out = entry.out(render(html.values));
   } catch (e) {
     if (!isRenderErr(e)) throw e;
-    return;
+    failure = e;
   } finally {
     if (!protoIntact()) throw new Error("Object.prototype polluted");
   }
+  if (!failure !== !html.failed) throw new Error(entry.name + ": render outcome differs from html");
+  if (failure) {
+    // An authenticated html failure is reached the same way in every edition.
+    if (html.diag)
+      assert.strictEqual(diagnostic(failure, src), html.diag, entry.name + ": render diagnostic");
+    return;
+  }
   if (typeof out !== "string") throw new Error(entry.name + ": text projection is not a string");
-  assert.strictEqual(entry.out(render(values)), out, "non-deterministic render");
+  assert.strictEqual(entry.out(render(html.values)), out, "non-deterministic render");
+  // Literal text is drawn from SAFE_TEXT, so escaping the whole output escapes
+  // exactly the interpolated values, which is what html does.
+  if (!raw)
+    assert.strictEqual(
+      template("{{ s }}")({ s: out }),
+      html.out,
+      entry.name + ": differs from html",
+    );
 }
 
 // The html edition: {{ }} escapes, {{{ }}} is raw. Every committed corpus
-// entry drives this path.
+// entry drives this path. Returns what rawlessPass compares against: the
+// values and output, or the failure and its diagnostic.
 function htmlPass(provider, src, raw) {
   let render;
   try {
@@ -353,7 +370,7 @@ function htmlPass(provider, src, raw) {
     } catch (again) {
       if (!isCompileErr(again)) throw again;
       assert.strictEqual(diagnostic(again, src), first, "non-deterministic compile diagnostic");
-      return;
+      return { diag: first };
     }
     throw new Error("compile diagnostic disappeared");
   }
@@ -408,9 +425,9 @@ function htmlPass(provider, src, raw) {
         ? diagnostic(again, src)
         : JSON.stringify({ name: again.name, message: again.message });
       assert.strictEqual(secondDiagnostic, firstDiagnostic, "non-deterministic render diagnostic");
-      return;
+      return { values, failed: true, diag: authenticated ? firstDiagnostic : undefined };
     }
     throw new Error("render diagnostic disappeared");
   }
-  return values;
+  return { values, out: first };
 }
