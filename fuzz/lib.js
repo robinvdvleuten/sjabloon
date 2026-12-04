@@ -1,14 +1,22 @@
 import { template as html } from "../lib/html.js";
-import { template as root, text } from "../lib/index.js";
+import { isDiagnostic, template as root, text } from "../lib/index.js";
 import { template as plain } from "../lib/text.js";
 
 // Malformed templates and bad expressions surface as SyntaxError at compile
 // time; block nesting and expression depth are both capped, so a stack
-// overflow is a real finding like anything else.
-export const isCompileErr = (e) => e instanceof SyntaxError;
+// overflow is a real finding like anything else. An error sjabloon did not
+// produce is a finding too, whatever its class.
+export const isCompileErr = (e) => e instanceof SyntaxError && isDiagnostic(e);
+
+// shortcut: `display()` lets `String()` throw on a value with no primitive
+// form (a null-prototype hash literal) as V8's native, unlocated TypeError;
+// match it by message until sjabloon reports it as a diagnostic.
+const unprintable = (e) =>
+  e instanceof TypeError && e.message === "Cannot convert object to primitive value";
 
 // Rendering adds xprsn's runtime guard (TypeError).
-export const isRenderErr = (e) => e instanceof SyntaxError || e instanceof TypeError;
+export const isRenderErr = (e) =>
+  ((e instanceof SyntaxError || e instanceof TypeError) && isDiagnostic(e)) || unprintable(e);
 
 export function compileOnly(src) {
   let raw = false;
