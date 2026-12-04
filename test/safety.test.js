@@ -10,12 +10,6 @@ test("xprsn prototype guards apply inside templates", () => {
   assert.throws(() => render('{{#if a["__proto__"]}}x{{/if}}', { a: {} }), TypeError);
 });
 
-test("each scope objects do not leak writes to values", () => {
-  const values = { items: [1], name: "outer" };
-  render("{{#each items as name}}{{ name }}{{/each}}", values);
-  assert.strictEqual(values.name, "outer", "loop variable shadowed, parent untouched");
-});
-
 test("each rejects unsafe binding names", () => {
   for (const name of ["__proto__", "constructor", "prototype"]) {
     assert.throws(

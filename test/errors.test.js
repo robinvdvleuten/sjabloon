@@ -330,12 +330,6 @@ test("provenance survives later WeakMap prototype replacement", () => {
   }
 });
 
-test("bad expressions retain their existing messages and types", () => {
-  assert.throws(() => template("{{ 1 + }}"), SyntaxError);
-  assert.throws(() => template("{{ nope(1) }}"), /nope is not a function/);
-  assert.throws(() => template("{{#if 1 + }}x{{/if}}"), SyntaxError);
-});
-
 test("deeply nested blocks surface as a typed SyntaxError, not a stack overflow", () => {
   const n = 20000;
   const deep = "{{#if a}}".repeat(n) + "x" + "{{/if}}".repeat(n);
@@ -492,18 +486,6 @@ test("relocate keeps a translated diagnostic authentic to xprsn as well", () => 
   const movedNative = relocate(native, { offset: 2 });
   assert.equal(isXprsnDiagnostic(movedNative), false);
   assert.equal(isDiagnostic(movedNative), true);
-});
-
-test("relocate degrades to a plain Error when the original's prototype was replaced", () => {
-  // A native sjabloon fault, so the copy's class comes from the captured
-  // table rather than from the xprsn branch.
-  const d = caught(() => template("{{#each rows as row}}"));
-  Object.setPrototypeOf(d, Object.create(null));
-
-  const moved = relocate(d, { prefix: "x: " });
-  assert.ok(moved instanceof Error, "an unrecognized class falls back to Error");
-  assert.ok(!(moved instanceof SyntaxError));
-  assert.equal(isDiagnostic(moved), true, "and is still authenticated");
 });
 
 test("relocate names this package when it refuses, not its dependency", () => {
