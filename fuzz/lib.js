@@ -3,18 +3,12 @@ import { template as root, text } from "../lib/index.js";
 import { template as plain } from "../lib/text.js";
 
 // Malformed templates and bad expressions surface as SyntaxError at compile
-// time; a runaway `#elif` chain can still overflow the native stack. Anything
-// else from template() is a real finding.
-export const isCompileErr = (e) =>
-  e instanceof SyntaxError ||
-  (e instanceof RangeError && /stack|Maximum call/i.test(String(e.message)));
+// time; block nesting and expression depth are both capped, so a stack
+// overflow is a real finding like anything else.
+export const isCompileErr = (e) => e instanceof SyntaxError;
 
-// Rendering adds xprsn's runtime guard (TypeError) and, for pathological
-// nesting, a stack-overflow RangeError. Everything else is unexpected.
-export const isRenderErr = (e) =>
-  e instanceof SyntaxError ||
-  e instanceof TypeError ||
-  (e instanceof RangeError && /stack|Maximum call/i.test(String(e.message)));
+// Rendering adds xprsn's runtime guard (TypeError).
+export const isRenderErr = (e) => e instanceof SyntaxError || e instanceof TypeError;
 
 export function compileOnly(src) {
   let raw = false;

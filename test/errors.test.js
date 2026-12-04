@@ -348,10 +348,12 @@ test("deeply nested blocks surface as a typed SyntaxError, not a stack overflow"
   assert.ok(isDiagnostic(e), "authenticated as a sjabloon diagnostic");
 });
 
-test("elif chains compile past the block-nesting cap", () => {
-  const n = 300;
+test("an elif chain is not nesting, at any length or depth", () => {
+  const n = 20000;
   const src = "{{#if a}}" + "{{#elif a}}".repeat(n - 1) + "{{#elif true}}y{{/if}}";
-  assert.equal(template(src)({ a: false }), "y");
+  assert.equal(template(src)({ a: false }), "y", "a long chain neither overflows nor hits the cap");
+  const deep = "{{#if a}}".repeat(256) + "x{{#elif b}}y" + "{{/if}}".repeat(256);
+  assert.equal(template(deep)({ a: true }), "x", "an elif at the deepest allowed level compiles");
 });
 
 test("a renderer recognizes its own runtime diagnostics alone", () => {

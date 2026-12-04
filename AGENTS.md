@@ -14,6 +14,8 @@ Nodes are `(scope, acc) => void`. They append into one accumulator the root wrap
 
 `make(profile)` binds `compileTemplate` to `[lit, val, raw, seed, take]`, a positional tuple because oxc does not mangle property names. `raw` is `0` in editions that reject `{{{ }}}`. The profile is read only while parsing and baked into node closures. All parse state is local to one `compileTemplate` call and the parser helpers are closures over it, so a `tag` callback may compile other templates. Do not hoist that state to module level.
 
+An `#if` is one node over a flat list of `[cond, body]` arms; each `#elif` adds an arm. A chain of any length neither recurses nor counts toward the nesting cap.
+
 Three entries importing one `./core.js` is what makes `isDiagnostic` work across editions. `test/browser/browser.js` asserts `isDiagnostic === htmlIsDiagnostic` after loading two entries over HTTP.
 
 `#each` scopes are `Object.create(parent)` with the loop variable as an own key, so xprsn's lookup walks outer variables for free.

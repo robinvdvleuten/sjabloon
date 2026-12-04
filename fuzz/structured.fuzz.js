@@ -390,7 +390,7 @@ function htmlPass(provider, src, raw) {
       if (JSON.stringify(values) !== snap) throw new Error("values mutated");
     }
     assert.strictEqual(second, first, "non-deterministic render");
-  } else if (!(failure instanceof RangeError)) {
+  } else {
     const authenticated = isDiagnostic(failure);
     const firstDiagnostic = authenticated
       ? diagnostic(failure, src)
@@ -399,7 +399,6 @@ function htmlPass(provider, src, raw) {
       render(values);
     } catch (again) {
       if (!isRenderErr(again)) throw again;
-      if (again instanceof RangeError) throw again;
       assert.strictEqual(
         isDiagnostic(again),
         authenticated,
