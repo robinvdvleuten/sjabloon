@@ -194,6 +194,11 @@ test("tag names an interpolation by its expression source", () => {
     [val(1)],
     "`value` is the token's own; a tag cannot take it over",
   );
+  assert.throws(
+    () => template("{{ x }}", undefined, { tag: () => ({ literal: "x" }) }),
+    TypeError,
+    "`literal` would make the token answer to both kinds",
+  );
 });
 
 test("tag sees interpolations only, once each, at compile time", () => {

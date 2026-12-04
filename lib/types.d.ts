@@ -138,10 +138,11 @@ export type SjabloonTemplate<T> = (
      * compiling, with that interpolation's expression source as written and
      * trimmed (`{{- page.number -}}` is `"page.number"`), and never again at
      * render time. Returned keys join every value token that interpolation
-     * emits; `value` and `literal` are the stream's own, so a tag may not
-     * supply either. Block expressions (`#if` conditions, `#each`
-     * collections) emit no token and are not offered. The token edition alone
-     * has tokens to carry them; the string editions ignore this.
+     * emits; `value` and `literal` are the stream's own: `value` is written
+     * last, and returning `literal` throws a `TypeError`. Block expressions
+     * (`#if` conditions, `#each` collections) emit no token and are not
+     * offered. The token edition alone has tokens to carry them; the string
+     * editions ignore this.
      */
     tag?: (expr: string) => object | undefined;
   },
