@@ -451,6 +451,7 @@ test("relocate refuses anything that is not a sjabloon diagnostic", () => {
     {},
     SyntaxError("host"),
     spoof,
+    caught(() => compile("1 +")),
   ])
     assert.throws(() => relocate(value), TypeError);
 });
