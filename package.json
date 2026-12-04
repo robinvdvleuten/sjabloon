@@ -67,7 +67,7 @@
   },
   "dependencies": {
     "waarmerk": "^0.1.0",
-    "xprsn": "^0.13.0"
+    "xprsn": "^0.13.1"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.3",

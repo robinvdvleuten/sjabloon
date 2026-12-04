@@ -73,6 +73,13 @@ test("runtime xprsn diagnostics retain nested block context", () => {
   ]);
 });
 
+test("an `in` against a missing collection is located in the template", () => {
+  const src = "{{#if ok}}{{ 1 in missing }}{{/if}}";
+  const e = caught(() => template(src)({ ok: true }));
+  const start = src.indexOf("missing");
+  check(e, "XPRSN_NOT_CONTAINER", start, start + 7, [{ type: "if", start: 0, end: 10 }]);
+});
+
 test("repeated tags use their own retained offsets", () => {
   const src = "{{ next().value }}|{{ next().value }}";
   let n = 0;
@@ -302,8 +309,15 @@ test("authentic xprsn errors from host boundaries pass through unchanged", () =>
 });
 
 test("unauthenticated expression errors pass through without template context", () => {
-  const e = caught(() => template("{{ 1 in null }}")());
-  assert.ok(e instanceof TypeError);
+  const host = new TypeError("host");
+  const e = caught(() =>
+    template("{{ boom() }}", {
+      boom: () => {
+        throw host;
+      },
+    })(),
+  );
+  assert.equal(e, host);
   assert.equal(isDiagnostic(e), false);
   assert.equal(Object.hasOwn(e, "blocks"), false);
 });
