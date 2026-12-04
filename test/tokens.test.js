@@ -86,6 +86,7 @@ test("every render owns its stream, including under re-entrancy", () => {
   assert.deepStrictEqual(first, [val(1)], "an intervening render does not touch an earlier result");
 
   const inner = template("{{ x }}");
+  const failing = template("half{{ x.y }}");
   const seen = [];
   const funcs = {
     nested: (v) => {
@@ -94,11 +95,7 @@ test("every render owns its stream, including under re-entrancy", () => {
       return text(t);
     },
     throwing: () => {
-      try {
-        inner();
-      } catch {
-        /* ignore */
-      }
+      assert.throws(() => failing({ x: null }), TypeError, "fails after emitting a literal");
       return "ok";
     },
   };
@@ -331,6 +328,6 @@ test("a slot names the registry functions it calls", () => {
   assert.deepStrictEqual(
     template("{{ twice(look(a)) }}", { look, twice: (x) => x }).slots[0].functions,
     ["twice", "look"],
-    "every name the expression calls, in call order",
+    "every name the expression calls, in source order",
   );
 });

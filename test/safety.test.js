@@ -55,11 +55,7 @@ test("tokenizer resists ReDoS-shaped input", () => {
   assert.strictEqual(template("{{{{{{a".repeat(n))({}), "{{{{{{a".repeat(n));
 
   // Many {{{...}} segments (no }}}) must not rescan to EOF each time.
-  try {
-    template("{{{z}}".repeat(20_000));
-  } catch {
-    /* compile fails on `{z` */
-  }
+  assert.throws(() => template("{{{z}}".repeat(20_000)), SyntaxError, "compile fails on `{z`");
 
   // Real tag with heavy inner whitespace still tokenizes.
   assert.strictEqual(template("{{" + " ".repeat(n) + "x" + " ".repeat(n) + "}}")({ x: 1 }), "1");
