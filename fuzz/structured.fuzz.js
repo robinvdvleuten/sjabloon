@@ -36,8 +36,8 @@ const UNARY = ["!", "-", "not "];
 // reads, so member chains like foo.bar resolve to real data.
 const KEYS = ["a", "b", "c", "foo", "bar", "val", "items"];
 const BLOCKED = ["__proto__", "constructor", "prototype"];
-// Odd-but-valid loop names alongside blocked ones, to drive the #each binding
-// guard.
+// Odd-but-valid loop names alongside blocked ones (`loop` is the engine's own),
+// to drive the #each binding guard.
 const LOOPNAMES = ["it", "x", "row", "loop", "_", "a", ...BLOCKED];
 // Literal text drawn from a safe alphabet only: no & < > " ', so any of those
 // chars in the output must have come from an interpolation, never the template.

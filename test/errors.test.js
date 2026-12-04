@@ -101,6 +101,26 @@ test("native parser errors expose stable codes and spans", () => {
     [{ type: "each", start: 0, end: 27 }],
   );
 
+  // `loop` is the engine's own binding; a loop variable or index of that name
+  // would be silently overwritten.
+  src = "{{#each xs as loop}}x{{/each}}";
+  check(
+    caught(() => template(src)),
+    "SJABLOON_BLOCKED_BINDING",
+    14,
+    18,
+    [{ type: "each", start: 0, end: 20 }],
+  );
+
+  src = "{{#each xs as x, loop}}x{{/each}}";
+  check(
+    caught(() => template(src)),
+    "SJABLOON_BLOCKED_BINDING",
+    17,
+    21,
+    [{ type: "each", start: 0, end: 23 }],
+  );
+
   src = "{{/if}}";
   check(
     caught(() => template(src)),
