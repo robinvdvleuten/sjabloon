@@ -289,6 +289,23 @@ test("a supply does not leak into the next render", () => {
   assert.deepStrictEqual(g.scoped({ a: 4 }), [val("got:4")], "another template is unaffected");
 });
 
+test("a render nested inside a supplied render keeps its own supply", () => {
+  const { look } = counted();
+  const inner = template("{{ look(a) }}", { look });
+  const nested = [];
+  const outer = template("{{#if side(d)}}{{/if}}{{ look(a) }}", {
+    look,
+    side: (d) =>
+      d > 0 && (nested.push(inner.scoped({ a: 2 }, ["inner"]), outer({ d: 0, a: 3 })), true),
+  });
+  assert.deepStrictEqual(outer.scoped({ d: 1, a: 1 }, ["outer"]), [val("outer")]);
+  assert.deepStrictEqual(
+    nested,
+    [[val("inner")], [val("got:3")]],
+    "another template, and this one recursing, neither see nor clobber it",
+  );
+});
+
 test("an unsupplied slot falls back to its own call", () => {
   const { look } = counted();
   const f = template("{{ look(a) }}{{ look(b) }}", { look });
