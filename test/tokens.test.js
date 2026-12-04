@@ -210,6 +210,17 @@ test("tag sees interpolations only, once each, at compile time", () => {
   assert.deepStrictEqual(seen, ["x"], "and a render never asks again");
 });
 
+test("a tag may compile another template", () => {
+  const tag = (expr) => (template("other {{ q }}"), { field: expr });
+  assert.deepStrictEqual(template("a{{ x }}b{{ y }}c", undefined, { tag })({ x: 1, y: 2 }), [
+    lit("a"),
+    { value: 1, field: "x" },
+    lit("b"),
+    { value: 2, field: "y" },
+    lit("c"),
+  ]);
+});
+
 test("a tagged interpolation carries its keys on every emit", () => {
   const tokens = template("{{#each xs as x}}{{ x }}{{/each}}", undefined, {
     tag: () => ({ field: "x" }),

@@ -280,8 +280,6 @@ tpl({ page: { number: 1, total: 2 } });
   per loop iteration, under the names you chose. `value` and `literal` are the
   stream's own: `value` is written last so a tag cannot take it over, and
   returning `literal` would make a token answer to both kinds, so do not.
-- **It runs inside the parse**, which is shared, synchronous state. Read the
-  expression and return; do not compile another template from within it.
 - **Block expressions are not offered.** `#if` conditions and `#each`
   collections steer the render and emit no token, so there is nothing to name.
 - The token edition alone has tokens to carry the keys; `sjabloon/text` and
