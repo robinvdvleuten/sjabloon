@@ -256,6 +256,9 @@ test("whitespace trimming and comments", () => {
   );
   assert.strictEqual(render('a  {{ "x" }}  b'), "a  x  b", "no dashes, no trimming");
   assert.strictEqual(render("a{{! this disappears }}b"), "ab", "comments");
+  assert.strictEqual(render("a {{-! trimmed }}b"), "ab", "a trim dash may precede the bang");
+  assert.strictEqual(render("{{ !x }}", { x: 0 }), "true", "a bang after a space is a negation");
+  assert.strictEqual(render("{{- !x }}", { x: 1 }), "false", "so is one after a dash and a space");
 });
 
 test("compile once, render many, with a function registry", () => {
